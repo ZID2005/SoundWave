@@ -256,7 +256,7 @@ export default function AboutClient() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
-            className="space-y-8"
+            className="space-y-8 fab-safe-right"
           >
             <div className="space-y-3">
               <span className="text-[0.65rem] tracking-[0.3em] font-semibold text-[#C9A84C] uppercase block">
@@ -557,7 +557,7 @@ export default function AboutClient() {
           </div>
 
           {/* Right Column: Structured list */}
-          <div className={`space-y-6 lg:col-span-7 ${outfit.className}`}>
+          <div className={`space-y-6 lg:col-span-7 fab-safe-right ${outfit.className}`}>
             <div className="space-y-4">
               
               <div className="flex gap-4 p-4 rounded-xl border border-neutral-900 bg-neutral-950/40 hover:border-neutral-800 transition-colors">
@@ -616,58 +616,70 @@ export default function AboutClient() {
       {/* Gold Divider */}
       <div className="gold-divider mx-auto max-w-5xl" />
 
-      {/* ─── SECTION 7: NUMBERS / STATS STRIP ────────────────────────────── */}
-      <section className="relative w-full py-16 bg-[#110e08] border-y border-[#C9A84C]/15 my-10">
-        <div className="container mx-auto max-w-7xl px-6 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-[#C9A84C]/10">
-          
-          <div className="flex flex-col items-center text-center justify-center p-3">
-            <span 
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              className="text-4xl md:text-5xl font-light text-[#C9A84C] tracking-wide mb-1"
-            >
-              <AnimatedCounter value={120} suffix="+" />
-            </span>
-            <span className={`text-[0.55rem] tracking-[0.25em] font-semibold text-neutral-400 uppercase ${outfit.className}`}>
-              Happy Customers
-            </span>
-          </div>
+      {/* ─── SECTION 7: NUMBERS / STATS STRIP (Liquid Glass Card) ──────────── */}
+      <section className="relative w-full py-12 px-6 my-12">
+        {/* Ambient backlight glow */}
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[200px] rounded-full bg-[radial-gradient(circle,_rgba(201,168,76,0.12)_0%,_transparent_70%)] blur-3xl pointer-events-none" />
 
-          <div className="flex flex-col items-center text-center justify-center p-3 pt-6 md:pt-3">
-            <span 
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              className="text-4xl md:text-5xl font-light text-[#C9A84C] tracking-wide mb-1"
-            >
-              <AnimatedCounter value={100} suffix="+" />
-            </span>
-            <span className={`text-[0.55rem] tracking-[0.25em] font-semibold text-neutral-400 uppercase ${outfit.className}`}>
-              Systems Built
-            </span>
-          </div>
+        <div className="container mx-auto max-w-6xl relative z-10">
+          {/* Liquid Glass Container */}
+          <div className="relative rounded-[28px] md:rounded-[36px] bg-[#14121a]/50 backdrop-blur-xl border border-white/10 p-8 md:p-12 shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.15),0_0_35px_rgba(201,168,76,0.1)] overflow-hidden">
+            
+            {/* Top liquid reflection line */}
+            <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#C9A84C]/50 to-transparent pointer-events-none" />
 
-          <div className="flex flex-col items-center text-center justify-center p-3 pt-6 md:pt-3">
-            <span 
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              className="text-4xl md:text-5xl font-light text-[#C9A84C] tracking-wide mb-1"
-            >
-              <AnimatedCounter value={35} suffix="+" />
-            </span>
-            <span className={`text-[0.55rem] tracking-[0.25em] font-semibold text-neutral-400 uppercase ${outfit.className}`}>
-              Years of Engineering
-            </span>
-          </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-0 divide-y md:divide-y-0 md:divide-x divide-white/10">
+              
+              <div className="flex flex-col items-center text-center justify-center p-3 transition-transform duration-300 hover:scale-[1.03]">
+                <span 
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                  className="text-4xl md:text-6xl font-light text-[#C9A84C] tracking-wide mb-1 drop-shadow-[0_2px_12px_rgba(201,168,76,0.3)]"
+                >
+                  <AnimatedCounter value={120} suffix="+" />
+                </span>
+                <span className={`text-[0.6rem] tracking-[0.25em] font-semibold text-neutral-300/90 uppercase ${outfit.className}`}>
+                  Happy Customers
+                </span>
+              </div>
 
-          <div className="flex flex-col items-center text-center justify-center p-3 pt-6 md:pt-3">
-            <span 
-              style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
-              className="text-4xl md:text-5xl font-light text-[#C9A84C] tracking-wide mb-1"
-            >
-              <AnimatedCounter value={100} suffix="%" />
-            </span>
-            <span className={`text-[0.55rem] tracking-[0.25em] font-semibold text-neutral-400 uppercase ${outfit.className}`}>
-              Custom Built to Order
-            </span>
-          </div>
+              <div className="flex flex-col items-center text-center justify-center p-3 pt-6 md:pt-3 transition-transform duration-300 hover:scale-[1.03]">
+                <span 
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                  className="text-4xl md:text-6xl font-light text-[#C9A84C] tracking-wide mb-1 drop-shadow-[0_2px_12px_rgba(201,168,76,0.3)]"
+                >
+                  <AnimatedCounter value={100} suffix="+" />
+                </span>
+                <span className={`text-[0.6rem] tracking-[0.25em] font-semibold text-neutral-300/90 uppercase ${outfit.className}`}>
+                  Systems Built
+                </span>
+              </div>
 
+              <div className="flex flex-col items-center text-center justify-center p-3 pt-6 md:pt-3 transition-transform duration-300 hover:scale-[1.03]">
+                <span 
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                  className="text-4xl md:text-6xl font-light text-[#C9A84C] tracking-wide mb-1 drop-shadow-[0_2px_12px_rgba(201,168,76,0.3)]"
+                >
+                  <AnimatedCounter value={35} suffix="+" />
+                </span>
+                <span className={`text-[0.6rem] tracking-[0.25em] font-semibold text-neutral-300/90 uppercase ${outfit.className}`}>
+                  Years of Engineering
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center text-center justify-center p-3 pt-6 md:pt-3 transition-transform duration-300 hover:scale-[1.03]">
+                <span 
+                  style={{ fontFamily: "'Cormorant Garamond', Georgia, serif" }}
+                  className="text-4xl md:text-6xl font-light text-[#C9A84C] tracking-wide mb-1 drop-shadow-[0_2px_12px_rgba(201,168,76,0.3)]"
+                >
+                  <AnimatedCounter value={100} suffix="%" />
+                </span>
+                <span className={`text-[0.6rem] tracking-[0.25em] font-semibold text-neutral-300/90 uppercase ${outfit.className}`}>
+                  Custom Built to Order
+                </span>
+              </div>
+
+            </div>
+          </div>
         </div>
       </section>
 

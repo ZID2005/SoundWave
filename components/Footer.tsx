@@ -83,7 +83,7 @@ export default function Footer() {
   const pathname = usePathname();
   const isExcluded = pathname === "/welcome" || pathname === "/dashboard" || pathname.startsWith("/admin");
 
-  if (pathname === "/welcome" || pathname.startsWith("/admin")) return null;
+  if (pathname === "/welcome" || pathname === "/collection" || pathname.startsWith("/admin")) return null;
 
   const handleLiveChatClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -100,7 +100,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="relative bg-background pt-16 pb-12 z-10 font-sans overflow-hidden">
+      <footer className="relative bg-background pt-16 pb-24 sm:pb-12 z-10 font-sans overflow-hidden">
         {/* Animated ambient glow orbs behind the glass card */}
         <div 
           className="absolute top-1/4 left-1/4 w-[350px] h-[350px] rounded-full bg-gradient-to-br from-primary/18 to-amber-500/12 blur-[100px] mix-blend-screen pointer-events-none"
@@ -129,7 +129,7 @@ export default function Footer() {
                     Sound<span className="text-primary font-serif italic">Wave</span>
                   </span>
 
-                  <p className="mt-4 max-w-sm text-sm leading-relaxed text-secondary/60">
+                  <p className="mt-4 max-w-sm text-sm leading-relaxed text-secondary/60 fab-safe-right">
                     {data.company.description}
                   </p>
                 </div>

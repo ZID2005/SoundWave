@@ -433,6 +433,12 @@ function ProductsContent() {
           position: relative;
         }
 
+        /* On mobile, FABs at right: 24px can overlap the technology tag in card footer.
+           Add right padding to card content on small screens. */
+        @media (max-width: 640px) {
+          .sw-product-card > div:last-child { padding-right: 5rem !important; }
+        }
+
         /* mobile filter drawer */
         .sw-mobile-filter-header {
           font-family: 'Inter', sans-serif;

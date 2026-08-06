@@ -22,6 +22,23 @@
   100% { offset-distance: 100%; }
 }
 
+@keyframes aurora-bg {
+  0% {
+    background-position: 50% 50%, 50% 50%;
+  }
+  50% {
+    background-position: 100% 50%, 100% 50%;
+  }
+  100% {
+    background-position: 50% 50%, 50% 50%;
+  }
+}
+
+.animate-aurora-bg {
+  animation: aurora-bg 12s ease infinite;
+}
+
+
 @layer utilities {
   .text-balance {
     text-wrap: balance;
@@ -88,6 +105,22 @@
   .content-visibility-auto {
     content-visibility: auto;
     contain-intrinsic-size: 0 500px;
+  }
+
+  /* ── Mobile FAB clearance ──────────────────────────────────────────────────
+     Both the WAVE chatbot and WhatsApp FABs sit at right: 1.5rem (24px) and
+     are 3.25rem (52px) wide, so they cover from right-edge to ~76px in.
+     This utility class adds enough right padding on mobile so text content
+     never flows under the fixed action buttons.                              */
+  .fab-safe-right {
+    padding-right: 1.5rem; /* default: same as px-6 */
+  }
+}
+
+@media (max-width: 640px) {
+  /* On mobile, bump right padding so text doesn't hide under the fixed FABs */
+  .fab-safe-right {
+    padding-right: 5rem !important; /* 80px — clears 52px FAB + 24px gap + 4px buffer */
   }
 }
 

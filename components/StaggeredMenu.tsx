@@ -8,6 +8,7 @@ import { Outfit } from 'next/font/google';
 import { gsap } from 'gsap';
 import CartIcon from '@/components/CartIcon';
 import { ShinyButton } from '@/components/ShinyButton';
+import LiquidMetalButton from '@/components/LiquidMetalButton';
 import { cn } from '@/lib/utils';
 
 const outfit = Outfit({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'] });
@@ -432,9 +433,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
             background: open ? "transparent" : (isScrolled ? "rgba(10, 10, 10, 0.75)" : "transparent"),
             backdropFilter: open ? "none" : (isScrolled ? "blur(20px)" : "none"),
             WebkitBackdropFilter: open ? "none" : (isScrolled ? "blur(20px)" : "none"),
-            borderBottom: open ? "none" : (isScrolled
+            borderBottom: open ? "none" : (pathname === "/collection" ? "none" : (isScrolled
               ? "0.5px solid rgba(201, 168, 76, 0.2)"
-              : "0.5px solid transparent"),
+              : "0.5px solid transparent")),
             transition: "background 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease",
           }}
           aria-label="Main navigation header"
@@ -490,11 +491,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               <CartIcon />
               {mounted && user ? (
                 <Link href="/dashboard" onClick={closeMenu}>
-                  <ShinyButton
-                    style={{ "--shiny-cta-padding": "0.45rem 1.15rem", "--shiny-cta-font-size": "0.75rem" } as React.CSSProperties}
-                  >
+                  <LiquidMetalButton size="sm" borderWidth={2}>
                     {getFirstName(user.displayName || user.email || user.phoneNumber)}
-                  </ShinyButton>
+                  </LiquidMetalButton>
                 </Link>
               ) : (
                 <div className="flex items-center gap-2">
@@ -605,11 +604,9 @@ export const StaggeredMenu: React.FC<StaggeredMenuProps> = ({
               <div className="w-full flex justify-center">
                 {mounted && user ? (
                   <Link href="/dashboard" onClick={closeMenu}>
-                    <ShinyButton
-                      style={{ "--shiny-cta-padding": "0.55rem 1.4rem", "--shiny-cta-font-size": "0.8rem" } as React.CSSProperties}
-                    >
+                    <LiquidMetalButton size="md" borderWidth={2}>
                       {getFirstName(user.displayName || user.email || user.phoneNumber)}
-                    </ShinyButton>
+                    </LiquidMetalButton>
                   </Link>
                 ) : (
                   <div className="flex gap-2">

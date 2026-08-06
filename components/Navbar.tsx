@@ -8,6 +8,7 @@ const navLinks = [
   { name: "Products",        href: "/products" },
   { name: "Build Your Sound",href: "/build-your-sound" },
   { name: "Next Wave",       href: "/next-wave" },
+  { name: "THE COLLECTION",  href: "/collection" },
   { name: "About",           href: "/about" },
 ];
 

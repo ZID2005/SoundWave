@@ -35,52 +35,151 @@ const CartContext = createContext<CartContextType>({
 export const useCart = () => useContext(CartContext);
 
 export const CartProvider = ({ children }: { children: React.ReactNode }) => {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const [items, setItems] = useState<CartItem[]>([]);
-  const [hydrated, setHydrated] = useState(false);
+  const [loadingCart, setLoadingCart] = useState(true);
+  const [loadedUid, setLoadedUid] = useState<string | null | undefined>(undefined);
 
-  // Hydrate from localStorage on mount
-  useEffect(() => {
+  const clearLocalStorageCart = () => {
     try {
-      const stored = localStorage.getItem("soundwave_cart");
-      if (stored) {
-        setItems(JSON.parse(stored));
+      localStorage.removeItem("soundwave_cart");
+      localStorage.removeItem("soundwave_cart_guest");
+      
+      // Get all keys to delete first to avoid index shifting/deletion bugs
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith("soundwave_cart")) {
+          keysToRemove.push(key);
+        }
       }
-    } catch {
-      // ignore parse errors
+      keysToRemove.forEach((key) => localStorage.removeItem(key));
+    } catch (e) {
+      console.error("Error clearing cart from localStorage:", e);
     }
-    setHydrated(true);
-  }, []);
+  };
 
-  // Persist to localStorage whenever items change (after hydration)
+  // Load cart ONLY from Firestore when logged in, or local guest storage when guest
   useEffect(() => {
-    if (!hydrated) return;
-    localStorage.setItem("soundwave_cart", JSON.stringify(items));
-  }, [items, hydrated]);
+    if (loading) return;
 
-  // Sync to Firestore when items or user changes (after hydration)
-  useEffect(() => {
-    if (!hydrated || !user) return;
+    let active = true;
 
-    const syncCartToFirestore = async () => {
-      try {
-        const { db } = await import("@/lib/firebase");
-        const { doc, setDoc } = await import("firebase/firestore");
-        await setDoc(
-          doc(db, "users", user.uid),
-          {
-            cart: items,
-            updatedAt: new Date(),
-          },
-          { merge: true }
-        );
-      } catch (error) {
-        console.error("Failed to sync cart to Firestore:", error);
+    const loadCart = async () => {
+      if (user) {
+        setLoadingCart(true);
+        try {
+          const { db } = await import("@/lib/firebase");
+          const { doc, getDoc } = await import("firebase/firestore");
+          const docRef = doc(db, "carts", user.uid);
+          const docSnap = await getDoc(docRef);
+
+          if (!active) return;
+
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            setItems(data.items || []);
+          } else {
+            setItems([]);
+          }
+          setLoadedUid(user.uid);
+        } catch (error) {
+          console.error("Failed to load cart from Firestore, falling back to local storage:", error);
+          if (active) {
+            try {
+              const stored = localStorage.getItem(`soundwave_cart_${user.uid}`);
+              if (stored) {
+                setItems(JSON.parse(stored));
+              } else {
+                setItems([]);
+              }
+            } catch {
+              setItems([]);
+            }
+            setLoadedUid(user.uid);
+          }
+        } finally {
+          if (active) {
+            setLoadingCart(false);
+          }
+        }
+      } else {
+        // Guest user or logged out
+        if (active) {
+          // If we transitioned from a logged-in user to guest (logout), clear everything!
+          if (loadedUid !== undefined && loadedUid !== null) {
+            clearLocalStorageCart();
+            setItems([]);
+            setLoadedUid(null);
+            setLoadingCart(false);
+          } else {
+            // Initial guest load on mount
+            setLoadingCart(true);
+            try {
+              const stored = localStorage.getItem("soundwave_cart_guest");
+              if (stored) {
+                setItems(JSON.parse(stored));
+              } else {
+                setItems([]);
+              }
+            } catch {
+              setItems([]);
+            }
+            setLoadedUid(null);
+            setLoadingCart(false);
+          }
+        }
       }
     };
 
-    syncCartToFirestore();
-  }, [items, user, hydrated]);
+    loadCart();
+
+    return () => {
+      active = false;
+    };
+  }, [user, loading]);
+
+  // Sync to Firestore or localStorage whenever items change
+  useEffect(() => {
+    if (loadingCart) return;
+
+    const currentUserUid = user ? user.uid : null;
+    if (loadedUid !== currentUserUid) return;
+
+    if (user) {
+      const syncCartToFirestore = async () => {
+        try {
+          const { db } = await import("@/lib/firebase");
+          const { doc, setDoc } = await import("firebase/firestore");
+          await setDoc(
+            doc(db, "carts", user.uid),
+            {
+              userId: user.uid,
+              items: items,
+              updatedAt: new Date(),
+            },
+            { merge: true }
+          );
+        } catch (error) {
+          console.error("Failed to sync cart to Firestore:", error);
+        } finally {
+          try {
+            localStorage.setItem(`soundwave_cart_${user.uid}`, JSON.stringify(items));
+          } catch (e) {
+            console.error("Failed to save cart to localStorage:", e);
+          }
+        }
+      };
+
+      syncCartToFirestore();
+    } else {
+      try {
+        localStorage.setItem("soundwave_cart_guest", JSON.stringify(items));
+      } catch (error) {
+        console.error("Failed to save guest cart to localStorage:", error);
+      }
+    }
+  }, [items, user, loadingCart, loadedUid]);
 
   const addToCart = useCallback((item: Omit<CartItem, "quantity">) => {
     setItems((prev) => {

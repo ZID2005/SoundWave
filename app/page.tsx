@@ -9,6 +9,7 @@ import { db } from "@/lib/firebase";
 import { collection, getDocs, orderBy, query, limit } from "firebase/firestore";
 import { dummyProducts } from "@/lib/products";
 import { isNewProduct, NewBadge, NewProductModal } from "@/components/NewProductModal";
+import FlipText from "@/components/FlipText";
 
 /* ─── Scroll-reveal hook ─────────────────────────────────────────────────── */
 function useInView(threshold = 0.15) {
@@ -1204,7 +1205,11 @@ export default function Home() {
                 transitionDelay: "0.1s",
               }}
             >
-              Design Your Dream<br />Sound System
+              <div className="flex flex-col items-center gap-1">
+                <FlipText duration={4.8} delay={0}>DESIGN YOUR</FlipText>
+                <FlipText duration={4.8} delay={0.4}>DREAM</FlipText>
+                <FlipText duration={4.8} delay={0.8}>SOUND SYSTEM</FlipText>
+              </div>
             </h2>
 
             <div

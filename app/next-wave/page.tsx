@@ -94,6 +94,16 @@ function ScrollReveal({ children, delay = 0 }: { children: React.ReactNode; dela
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    // Check if already in viewport immediately on mount
+    const rect = el.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom > 0) {
+      setTimeout(() => setIsVisible(true), delay);
+      return;
+    }
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -101,13 +111,11 @@ function ScrollReveal({ children, delay = 0 }: { children: React.ReactNode; dela
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05, rootMargin: "0px 0px -50px 0px" }
     );
-    if (ref.current) {
-      observer.observe(ref.current);
-    }
+    observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [delay]);
 
   return (
     <div
@@ -116,7 +124,7 @@ function ScrollReveal({ children, delay = 0 }: { children: React.ReactNode; dela
         "transition-all duration-1000 ease-out transform",
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
       )}
-      style={{ transitionDelay: `${delay}ms` }}
+      style={{ transitionDelay: isVisible ? `0ms` : `${delay}ms` }}
     >
       {children}
     </div>

@@ -701,7 +701,14 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
         .pd-spec-row:last-child { border-bottom: none; }
         .pd-spec-row:hover { background: rgba(255,255,255,0.02); padding-left: 8px; padding-right: 8px; }
         .pd-spec-key { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 400; color: #86868b; flex-shrink: 0; }
-        .pd-spec-val { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; color: #fff; text-align: right; }
+        .pd-spec-val { font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; color: #fff; text-align: right; word-break: break-word; }
+
+        /* On mobile, the fixed WAVE+WhatsApp FABs sit at right: 24px and are
+           52px wide. Add extra right padding to spec section so values aren't
+           hidden under the FABs on smaller screens. */
+        @media (max-width: 640px) {
+          .pd-s3-section { padding-right: 5rem !important; }
+        }
 
         /* Scroll indicator */
         @keyframes pd-bounce {
@@ -1125,7 +1132,7 @@ export default function ProductDetailPage({ params }: { params: { id: string } }
       {/* ═══════════════════════════════════════════════════════════════════
           SECTION 3 — Product Details + Specs + Cart (Apple section-gap: 89px)
       ═══════════════════════════════════════════════════════════════════ */}
-      <section style={{ backgroundColor: "#0a0a0a", padding: "89px 24px" }}>
+      <section className="pd-s3-section" style={{ backgroundColor: "#0a0a0a", padding: "89px 24px" }}>
         <div
           style={{
             maxWidth: "1100px", margin: "0 auto",

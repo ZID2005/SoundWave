@@ -1215,7 +1215,7 @@ export default function BuildYourSoundPage() {
         </div>
 
         {/* Controls */}
-        <div className="flex justify-between mt-8">
+        <div className="flex justify-between mt-8 pr-16 sm:pr-0">
           <button
             onClick={handleBack}
             disabled={step === 1 || isSubmitting}

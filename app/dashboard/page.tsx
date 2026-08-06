@@ -86,6 +86,29 @@ function formatPrice(amount: number): string {
   }).format(amount);
 }
 
+/* ── Safe date and timestamp helpers ── */
+function getMillis(timestamp: unknown): number {
+  if (!timestamp) return 0;
+  const t = timestamp as { toMillis?: () => number; seconds?: number };
+  if (typeof t.toMillis === "function") return t.toMillis();
+  if (typeof t.seconds === "number") return t.seconds * 1000;
+  if (timestamp instanceof Date) return timestamp.getTime();
+  if (typeof timestamp === "string") return new Date(timestamp).getTime();
+  if (typeof timestamp === "number") return timestamp;
+  return 0;
+}
+
+function formatDate(timestamp: unknown): string {
+  if (!timestamp) return "Recently";
+  const t = timestamp as { toDate?: () => Date; seconds?: number };
+  if (typeof t.toDate === "function") return t.toDate().toLocaleDateString();
+  if (typeof t.seconds === "number") return new Date(t.seconds * 1000).toLocaleDateString();
+  if (timestamp instanceof Date) return timestamp.toLocaleDateString();
+  if (typeof timestamp === "string") return new Date(timestamp).toLocaleDateString();
+  if (typeof timestamp === "number") return new Date(timestamp).toLocaleDateString();
+  return "Recently";
+}
+
 /* ── CountUp Animation Component ── */
 function CountUp({ end, duration = 1200 }: { end: number; duration?: number }) {
   const [count, setCount] = useState(0);
@@ -143,7 +166,7 @@ function ScrollReveal({ children, delay = 0 }: { children: React.ReactNode; dela
 }
 
 export default function DashboardPage() {
-  const { user, refreshUser } = useAuth();
+  const { user, loading: authLoading, refreshUser } = useAuth();
   const { items, removeFromCart, clearCart } = useCart();
 
   const [orders, setOrders] = useState<Order[]>([]);
@@ -175,8 +198,8 @@ export default function DashboardPage() {
         id: d.id,
         ...d.data(),
       })) as Order[];
-      // Sort orders descending
-      ordersList.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+      // Sort orders descending safely
+      ordersList.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
       setOrders(ordersList);
 
       // 2. Fetch configurator custom orders
@@ -186,7 +209,7 @@ export default function DashboardPage() {
         id: d.id,
         ...d.data(),
       })) as CustomOrder[];
-      customList.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+      customList.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
       setCustomOrders(customList);
 
       // 3. Fetch saved builds
@@ -196,7 +219,7 @@ export default function DashboardPage() {
         id: d.id,
         ...d.data(),
       })) as SavedBuild[];
-      buildsList.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+      buildsList.sort((a, b) => getMillis(b.createdAt) - getMillis(a.createdAt));
       setSavedBuilds(buildsList);
     } catch (error) {
       console.error("Error fetching dashboard data:", error);
@@ -209,10 +232,16 @@ export default function DashboardPage() {
     if (user) {
       setEditName(user.displayName || "");
       fetchData();
+    } else {
+      setOrders([]);
+      setCustomOrders([]);
+      setSavedBuilds([]);
+      setEditName("");
+      setLoading(false);
     }
   }, [user, fetchData]);
 
-  if (loading) {
+  if (authLoading || (user && loading)) {
     return (
       <div className="min-h-screen flex items-center justify-center" style={{ backgroundColor: "#000000" }}>
         <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
@@ -707,9 +736,7 @@ export default function DashboardPage() {
                         <td className="py-4 px-4 font-mono text-xs text-white group-hover:text-primary transition-colors">#{order.id.slice(-6).toUpperCase()}</td>
                         <td className="py-4 px-4 font-semibold text-zinc-100 max-w-xs truncate">{order.product}</td>
                         <td className="py-4 px-4 text-zinc-300">
-                          {order.createdAt?.toDate?.()
-                            ? order.createdAt.toDate().toLocaleDateString()
-                            : "Recently"}
+                          {formatDate(order.createdAt)}
                         </td>
                         <td className="py-4 px-4 font-semibold text-shiny-gold">{formatPrice(order.amount)}</td>
                         <td className="py-4 px-4">
@@ -872,9 +899,7 @@ export default function DashboardPage() {
                 <div className="flex justify-between border-b border-white/5 pb-2">
                   <span className="text-zinc-400 text-sm">Date</span>
                   <span className="text-zinc-200 text-sm">
-                    {selectedOrder.createdAt?.toDate?.()
-                      ? selectedOrder.createdAt.toDate().toLocaleDateString()
-                      : "Recently"}
+                    {formatDate(selectedOrder.createdAt)}
                   </span>
                 </div>
               </div>
