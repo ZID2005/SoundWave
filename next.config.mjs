@@ -81,7 +81,6 @@ const nextConfig = {
   },
   webpack: (config, { isServer }) => {
     config.resolve.symlinks = false;
-    config.cache = false;
     if (isServer) {
       config.resolve.alias["@react-pdf/renderer"] = false;
     }
